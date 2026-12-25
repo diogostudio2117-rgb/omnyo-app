@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Omnyo</title>
+<meta name="theme-color" content="#0d1b2a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Omnyo">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1b2a;--card:#14263a;--card2:#1b3149;--ink:#eef4fb;--mute:#9db1c7;--line:#26405c;--acc:#2ee6a6;--warn:#ffc857;--bad:#ff6b6b;--blue:#5aa9ff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,#0d1b2a 70%,rgba(13,27,42,0));padding:calc(env(safe-area-inset-top) + 14px) 18px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:24px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+header .dot{width:10px;height:10px;border-radius:50%;background:var(--mute);flex:none}
+header .dot.on{background:var(--acc);box-shadow:0 0 12px var(--acc)}header .dot.off{background:var(--bad)}
+header small{color:var(--mute);font-size:13px;margin-left:auto;text-align:right}
+main{padding:4px 16px calc(env(safe-area-inset-bottom) + 96px);max-width:900px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 12px}
+.card h2{font-size:15px;margin:0 0 10px;color:var(--mute);font-weight:700}
+.big{font-size:40px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:700px){.grid.g4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{background:var(--card2);border-radius:14px;padding:12px}.kpi b{display:block;font-size:26px;line-height:1.1}.kpi span{color:var(--mute);font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;background:var(--card2);font-weight:700;cursor:pointer}
+.btn.pri{background:var(--acc);color:#05261b}.btn.warn{background:var(--warn);color:#2b1d00}.btn.ghost{background:transparent;border:1px solid var(--line)}
+.btn:disabled{opacity:.5}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--card2)}
+.ok{color:var(--acc)}.wn{color:var(--warn)}.bd{color:var(--bad)}.mu{color:var(--mute)}
+.bar{display:grid;grid-template-columns:72px minmax(0,1fr) 84px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--acc)}.bar .t{background:var(--card2);border-radius:6px}
+.list>div{border-top:1px solid var(--line);padding:12px 0}.list>div:first-child{border-top:0;padding-top:0}
+input[type=text],input[type=tel],input[type=time],input[type=number]{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px}
+label.sw{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}label.sw:first-of-type{border-top:0}
+label.sw input{width:22px;height:22px;accent-color:var(--acc)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+</style>
+<header><span class="dot" id="pcDot"></span><h1 id="title">Omnyo</h1><small id="pcTxt"></small></header>
+<main id="view"><div class="card"><div class="big">Omnyo</div><p class="mu">Carregando…</p></div></main>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(13,27,42,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(env(safe-area-inset-bottom) + 6px)}
+nav button{background:none;border:0;padding:6px 2px;min-height:52px;color:var(--mute);font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
+nav button svg{width:24px;height:24px}nav button.on{color:var(--acc)}
+nav .badge{position:absolute;top:2px;right:22%;background:var(--bad);color:#fff;border-radius:99px;font-size:11px;padding:0 6px;line-height:18px}
+.sheet{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+.sheet.open{display:flex}.sheet>div{background:var(--card);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 84px);background:#fff;color:#0d1b2a;padding:10px 16px;border-radius:12px;font-weight:700;z-index:10;display:none;max-width:90vw}
+.prev{background:var(--card2);border-radius:12px;padding:12px;font-size:14px;line-height:1.6}
+</style>
+<nav id="nav" hidden>
+  <button data-tab="inicio" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</button>
+  <button data-tab="painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Painel</button>
+  <button data-tab="renov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>Renovações<span class="badge" id="badge" hidden></span></button>
+  <button data-tab="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Clientes</button>
+  <button data-tab="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
+</nav>
+<div class="sheet" id="sheet"><div id="sheetBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const API = 'https://fpenuumxslbfvhcwcrbe.supabase.co/functions/v1/omnyo-renova';
+const K = 'omnyoAppToken';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const br = (iso) => (iso ? String(iso).slice(0, 10).split('-').reverse().join('/') : '—');
+const brl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const num = (v) => Number(v || 0).toLocaleString('pt-BR');
+const hm = (iso) => (iso ? new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '—');
+const ago = (iso) => { if (!iso) return 'nunca'; const m = Math.round((Date.now() - Date.parse(iso)) / 60000); return m < 1 ? 'agora' : m < 60 ? `há ${m} min` : m < 1440 ? `há ${Math.round(m / 60)} h` : `há ${Math.round(m / 1440)} d`; };
+const store = { get() { try { return localStorage.getItem(K); } catch { return null; } }, set(v) { try { v ? localStorage.setItem(K, v) : localStorage.removeItem(K); } catch {} } };
+// Textos do servidor já vêm escapados (só <b>, <i>, <code>): tira o resto antes de mostrar.
+const safe = (t) => esc(t).replace(/&lt;(\/?)(b|i|code)&gt;/g, '<$1$2>').replace(/\n/g, '<br>');
+
+function toast(t) { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => (el.style.display = 'none'), 3200); }
+async function call(body) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (d.relink) { store.set(null); showLink(d.error); throw new Error(d.error); }
+  if (!r.ok || d.ok === false) throw new Error(d.error || `Erro ${r.status}`);
+  return d;
+}
+const api = (op, p = {}) => call({ action: 'app', token: store.get(), op, ...p });
+const sheet = { open(html) { $('sheetBox').innerHTML = html; $('sheet').classList.add('open'); }, close() { $('sheet').classList.remove('open'); } };
+$('sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') sheet.close(); });
+
+/* ---------- pareamento ---------- */
+function showLink(msg) {
+  $('nav').hidden = true; $('pcTxt').textContent = ''; $('pcDot').className = 'dot';
+  const guess = /iPhone/.test(navigator.userAgent) ? 'iPhone' : /iPad/.test(navigator.userAgent) ? 'iPad' : /Android/.test(navigator.userAgent) ? (/Mobile/.test(navigator.userAgent) ? 'Celular Android' : 'Tablet Android') : 'Navegador';
+  $('view').innerHTML = `<div class="card"><div class="big">Conectar</div>
+    <p class="mu">No Omnyo do computador, abra <b>Painéis IPTV › Bot › 📱 App Omnyo</b> e toque em <b>Gerar código</b>. Digite aqui os 6 números.</p>
+    ${msg ? `<p class="bd">${esc(msg)}</p>` : ''}
+    <form id="linkForm"><p><input id="code" type="tel" inputmode="numeric" maxlength="6" placeholder="Código de 6 números" autocomplete="one-time-code"></p>
+    <p><input id="devName" type="text" value="${esc(guess)}" placeholder="Nome deste aparelho"></p>
+    <button class="btn pri" style="width:100%">Conectar este aparelho</button></form>
+    <p class="mu" style="font-size:13px">O app só conversa com o Omnyo do computador. Ele não acessa o WhatsApp deste aparelho.</p></div>`;
+  $('linkForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try { const d = await call({ action: 'appLink', code: $('code').value, name: $('devName').value }); store.set(d.token); toast(`${d.device} conectado`); start(); } catch (err) { toast(err.message); }
+  });
+}
+
+/* ---------- abas ---------- */
+let tab = 'inicio', home = null, timer = 0;
+document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => go(b.dataset.tab)));
+function go(t) { tab = t; document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t)); render(); scrollTo(0, 0); }
+async function render() {
+  const v = $('view');
+  try {
+    if (tab === 'inicio') v.innerHTML = await viewHome();
+    if (tab === 'painel') { v.innerHTML = '<div class="card mu">Lendo o Top Gestor…</div>'; v.innerHTML = await viewPainel(); }
+    if (tab === 'renov') v.innerHTML = await viewRenov();
+    if (tab === 'clientes') v.innerHTML = viewClientes();
+    if (tab === 'ajustes') v.innerHTML = await viewAjustes();
+  } catch (err) { v.innerHTML = `<div class="card"><p class="bd">${esc(err.message)}</p><button class="btn" data-act="retry">Tentar de novo</button></div>`; }
+}
+async function loadHome() {
+  home = await api('home');
+  const st = home.state, fresh = home.stateAt && Date.now() - Date.parse(home.stateAt) < 5 * 60e3;
+  $('pcDot').className = `dot ${fresh ? 'on' : 'off'}`;
+  $('pcTxt').innerHTML = fresh ? `Computador online<br>${esc(st?.version || '')}` : `Computador sem sinal<br>${ago(home.stateAt)}`;
+  const b = $('badge'); b.hidden = !home.alerts; b.textContent = home.alerts;
+  return home;
+}
+
+/* ---------- Início ---------- */
+async function viewHome() {
+  const h = await loadHome(); const s = h.state || {};
+  const fresh = h.stateAt && Date.now() - Date.parse(h.stateAt) < 5 * 60e3;
+  const wa = s.wa || {}; const waCls = wa.key === 'ok' ? 'ok' : wa.key ? 'wn' : 'mu';
+  const camps = (s.camps || []).map((c) => `<div><div class="row"><b style="flex:1">${esc(c.name)}</b><span class="pill ${c.status === 'enviando' ? 'ok' : 'wn'}">${c.status === 'enviando' ? 'Enviando' : 'Pausado'}</span></div>
+    <div class="bar"><span>${num(c.sent)}/${num(c.total)}</span><span class="t"><i style="width:${c.total ? Math.round((c.sent / c.total) * 100) : 0}%"></i></span><span class="${c.failed ? 'bd' : 'mu'}">${num(c.failed)} falhas</span></div>
+    ${c.reason ? `<div class="mu" style="font-size:13px">Motivo: ${esc(c.reason)}</div>` : ''}</div>`).join('');
+  const d = s.daily; const la = d?.lastAuto; const today = new Date().toLocaleDateString('sv-SE');
+  const v = h.vigia || {}; const panels = (v.last?.panels || []).map((p) => `${p.key === 'sigma' ? 'Sigma' : p.key.replace('p:', '')} ${p.n ?? 'sem leitura'}`).join(' · ');
+  return `
+  <div class="card"><h2>Computador</h2>
+    <div class="row"><span class="big ${fresh ? 'ok' : 'bd'}" style="font-size:30px">${fresh ? 'Online' : 'Sem sinal'}</span></div>
+    <p class="mu" style="margin:6px 0 0">${esc(s.stage || '')} · versão ${esc(s.version || '—')} · atualizado ${ago(h.stateAt)}</p>
+    <p class="${waCls}" style="margin:8px 0 0;font-weight:700">${esc(wa.text || 'Sem informação do WhatsApp ainda.')}</p></div>
+  ${h.alerts ? `<div class="card" style="border-color:var(--warn)"><div class="row"><b class="wn" style="flex:1">🚨 ${h.alerts} pagamento(s) fora do Top Gestor esperando você</b><button class="btn warn" data-act="tab" data-t="renov">Ver</button></div></div>` : ''}
+  <div class="card"><h2>Envios</h2>${camps ? `<div class="list">${camps}</div><div class="row" style="margin-top:12px"><button class="btn" data-act="cmd" data-c="pausar">⏸️ Pausar envios</button><button class="btn" data-act="cmd" data-c="retomar">▶️ Retomar</button></div>` : '<p class="mu" style="margin:0">Nenhum envio em andamento.</p>'}
+    ${(s.doneToday || []).length ? `<p class="mu" style="font-size:13px;margin:10px 0 0">Terminados hoje: ${s.doneToday.map((c) => `${esc(c.name)} (${num(c.sent)} ok${c.failed ? `, ${num(c.failed)} falhas` : ''})`).join(' · ')}</p>` : ''}</div>
+  <div class="card"><h2>Cobrança de hoje</h2>${d ? `<div class="grid"><div class="kpi"><b>${num(d.hoje)}</b><span>vencem hoje</span></div><div class="kpi"><b>${num(d.amanha)}</b><span>vencem amanhã</span></div></div>
+    <p style="margin:10px 0 0">${la?.day === today ? `🤖 Automática: <b>${num(la.queued)}</b> na fila${la.error ? ` · <span class="bd">${esc(la.error)}</span>` : ''}` : d.autoOn ? `🤖 Automática às <b>${esc(d.autoTime)}</b> para ~${num(d.willSend)} clientes` : '🤖 Cobrança automática desligada'}</p>` : '<p class="mu" style="margin:0">Sem painel conectado no computador.</p>'}</div>
+  <div class="card"><h2>Vigia de renovações</h2><p style="margin:0"><b class="${v.on ? 'ok' : 'mu'}">${v.on ? 'Ligado' : 'Desligado'}</b> · última conferência ${ago(v.lastRun)}</p>
+    <p class="mu" style="margin:4px 0 0;font-size:14px">${v.last ? `Top Gestor ${num(v.last.tg)}${panels ? ` · ${esc(panels)}` : ''}` : ''}</p>
+    ${s.slim ? `<p class="mu" style="margin:4px 0 0;font-size:14px">Slim pelo Chrome: ${s.slim.on ? `ligada · ${s.slim.lastN ?? 0} clientes · ${s.slim.lastAt ? ago(new Date(s.slim.lastAt).toISOString()) : 'ainda não leu'}` : 'desligada'}${s.slim.lastErr ? ` · <span class="wn">${esc(s.slim.lastErr)}</span>` : ''}</p>` : ''}</div>
+  <div class="row"><button class="btn ghost" data-act="cmd" data-c="status">Pedir status no Telegram</button><button class="btn ghost" data-act="refresh">Atualizar</button></div>`;
+}
+
+/* ---------- Painel ---------- */
+async function viewPainel() {
+  const d = await api('painel'); const m = d.m || {};
+  const cmp = (a, b) => (b ? `<span class="${a >= b ? 'ok' : 'bd'}">${a >= b ? '▲' : '▼'} ${Math.abs(((a - b) / b) * 100).toFixed(0)}%</span>` : '');
+  const wk = (d.wk || []).map((x) => `<div class="bar"><span>${esc(x.day)} ${br(x.date).slice(0, 5)}</span><span class="t"><i style="width:${d.wkMax ? Math.round((x.value / d.wkMax) * 100) : 0}%"></i></span><span>${brl(x.value)}</span></div>`).join('');
+  const srv = (d.srv || []).map(([k, v]) => `<div class="bar"><span>${esc(k)}</span><span class="t"><i style="width:${d.srvMax ? Math.round((v / d.srvMax) * 100) : 0}%;background:var(--blue)"></i></span><span>${num(v)}</span></div>`).join('');
+  return `
+  <div class="card"><h2>Faturamento do mês</h2><div class="big">${brl(m.receita_mes)}</div><p style="margin:6px 0 0">${cmp(Number(m.receita_mes), Number(m.receita_mes_anterior))} <span class="mu">vs ${brl(m.receita_mes_anterior)} no mês passado · hoje ${brl(d.todayRev)}</span></p></div>
+  <div class="grid g4" style="margin-bottom:12px">
+    <div class="kpi"><b class="ok">${num(m.clientes_ativos)}</b><span>ativos</span></div>
+    <div class="kpi"><b class="bd">${num(m.clientes_vencidos)}</b><span>vencidos</span></div>
+    <div class="kpi"><b>${num(m.novos_mes)}</b><span>novos no mês · hoje ${num(d.novosHoje)}</span></div>
+    <div class="kpi"><b>${num(m.faturas_pendentes)}</b><span>faturas em aberto · ${brl(m.total_pendente)}</span></div></div>
+  <div class="card"><h2>Vencimentos</h2><div class="grid g4"><div class="kpi"><b class="wn">${num(d.dHoje)}</b><span>hoje</span></div><div class="kpi"><b>${num(d.dAm)}</b><span>amanhã</span></div><div class="kpi"><b>${num(d.d3)}</b><span>em 3 dias</span></div><div class="kpi"><b>${num(d.d7)}</b><span>em 7 dias</span></div></div>
+    <p class="mu" style="margin:10px 0 0">A receber: hoje <b class="ok">${brl(d.aHoje)}</b> · amanhã <b>${brl(d.aAm)}</b></p></div>
+  <div class="card"><h2>Últimos 7 dias</h2>${wk || '<p class="mu">Sem dados.</p>'}</div>
+  <div class="card"><h2>Ativos por servidor</h2>${srv || '<p class="mu">Sem dados.</p>'}</div>
+  <p class="mu" style="font-size:13px">${esc(d.co?.company_name || '')} · plano Top Gestor ${esc(d.co?.plan || '')}${d.co?.due_date ? ` vence ${br(d.co.due_date)} (${d.planDays} dias)` : ''}</p>`;
+}
+
+/* ---------- Renovações ---------- */
+let alerts = {};
+async function viewRenov() {
+  const d = await api('renov');
+  alerts = Object.fromEntries(d.alerts.map((a) => [a.key, a]));
+  const out = d.alerts.filter((a) => a.source !== 'vigia-tg');
+  const det = d.alerts.filter((a) => a.source === 'vigia-tg');
+  const card = (a) => `<div><div class="row"><b style="flex:1">${esc(a.name)}</b>${a.done ? '<span class="pill ok">Renovado</span>' : a.source === 'vigia-tg' ? (a.sigmaOk === false ? '<span class="pill wn">Sigma diferente</span>' : '<span class="pill ok">Confirmado</span>') : '<span class="pill wn">Falta no Top Gestor</span>'}</div>
+    <div class="mu" style="font-size:14px">${esc(a.usuario)} · ${esc(a.server || '—')} · ${esc(a.plan || '')}</div>
+    <div style="font-size:14px">${a.targetDue ? `Pagou até <b>${br(a.targetDue)}</b> · Top Gestor ${br(a.due)}` : `Top Gestor → <b>${br(a.newDue || a.due)}</b>`}</div>
+    <div class="row" style="margin-top:8px"><button class="btn" data-act="client" data-k="${esc(a.key)}">Abrir</button>${a.targetDue && !a.done ? `<button class="btn warn" data-act="preview" data-k="${esc(a.key)}">Renovar no Top Gestor</button>` : ''}</div></div>`;
+  const logL = d.log.filter((x) => x.action === 'renovar').map((x) => `<div style="font-size:14px">${hm(x.at)} · <b>${esc(x.name || x.usuario)}</b> · ${x.ok === false ? '<span class="bd">recusado</span>' : `${br(x.before)} → ${br(x.due)} · ${x.tgOk ? '<span class="ok">Top Gestor ok</span>' : '<span class="wn">conferir</span>'} · ${x.sigmaOk ? '<span class="ok">Sigma ok</span>' : '<span class="wn">Sigma conferir</span>'}`}</div>`).join('');
+  return `
+  <div class="card"><h2>🚨 Pagou fora do Top Gestor</h2>${out.length ? `<div class="list">${out.map(card).join('')}</div>` : '<p class="mu" style="margin:0">Nenhum pagamento pendente. 👍</p>'}</div>
+  <div class="card"><h2>💰 Renovações detectadas</h2>${det.length ? `<div class="list">${det.map(card).join('')}</div>` : '<p class="mu" style="margin:0">Nenhuma nas últimas 24 horas.</p>'}</div>
+  <div class="card"><h2>🧾 Renovações feitas pelo bot e pelo app hoje</h2>${logL || '<p class="mu" style="margin:0">Nenhuma hoje.</p>'}</div>`;
+}
+
+/* ---------- Clientes ---------- */
+let found = {};
+function viewClientes() {
+  return `<div class="card"><h2>Buscar cliente</h2><form id="qForm" class="row"><input id="q" type="tel" inputmode="numeric" placeholder="Final do telefone (ex.: 5080)" style="flex:1"><button class="btn pri">Buscar</button></form></div><div id="res"></div>`;
+}
+async function search(q) {
+  $('res').innerHTML = '<div class="card mu">Buscando no Top Gestor e no Sigma…</div>';
+  try {
+    const d = await api('cliente', { q });
+    found = Object.fromEntries(d.items.map((c) => [c.key, c]));
+    $('res').innerHTML = d.items.length ? d.items.map((c) => `<div class="card"><div class="row"><b style="flex:1;font-size:18px">${esc(c.name)}</b>${c.archived ? '<span class="pill">Arquivado</span>' : ''}</div>
+      <div class="mu" style="font-size:14px">${esc(c.usuario)} · ${esc(c.server || '—')} · ${esc(c.plan || '')}</div>
+      <p style="margin:8px 0">Top Gestor: <b>${br(c.due)}</b> · Sigma: ${c.sigmaId ? `<b>${br(c.sigmaDue)}</b>` : '<span class="mu">não está lá</span>'}</p>
+      <div class="row"><button class="btn" data-act="client" data-k="${esc(c.key)}">Abrir</button><button class="btn pri" data-act="preview" data-k="${esc(c.key)}">Renovar</button></div></div>`).join('') : '<div class="card mu">Nenhum cliente com esse final no Top Gestor.</div>';
+  } catch (err) { $('res').innerHTML = `<div class="card bd">${esc(err.message)}</div>`; }
+}
+function info(k) { return found[k] || alerts[k] || {}; }
+async function openClient(k) {
+  const c = info(k);
+  sheet.open(`<h2 style="margin:0 0 4px">${esc(c.name)}</h2><p class="mu" style="margin:0 0 12px">${esc(c.usuario)} · ${esc(c.whatsapp || '')} · ${esc(c.server || '')}</p><div class="prev mu">Conferindo os painéis…</div>`);
+  try {
+    const v = await api('verify', { key: k });
+    const sg = v.sigma; const same = sg && v.tg && sg.due === v.tg.due;
+    sheet.open(`<h2 style="margin:0 0 4px">${esc(c.name)}</h2><p class="mu" style="margin:0 0 12px">${esc(c.usuario)} · ${esc(c.whatsapp || '')} · ${esc(c.server || '')} · ${esc(c.plan || '')}</p>
+      <div class="prev">Top Gestor: <b>${br(v.tg?.due)}</b> ${v.tg?.status ? `· ${esc(v.tg.status)}` : ''}<br>Sigma (backup): ${sg ? `<b>${br(sg.due)}</b> · ${esc(sg.status)}` : '<span class="mu">não está lá</span>'}${v.prov ? `<br>${safe(v.prov)}` : ''}<br>${!sg ? '' : same ? '<span class="ok">✅ Top Gestor e Sigma batem</span>' : '<span class="wn">⚠️ Top Gestor e Sigma diferentes</span>'}</div>
+      <div class="row" style="margin-top:12px">${v.canRenewTg ? `<button class="btn warn" data-act="preview" data-k="${esc(k)}">Renovar no Top Gestor</button>` : `<button class="btn pri" data-act="preview" data-k="${esc(k)}">Renovar</button>`}${v.canFixSigma ? `<button class="btn" data-act="sigmaPrev" data-k="${esc(k)}">Corrigir Sigma</button>` : ''}
+      <a class="btn ghost" style="text-decoration:none;display:inline-flex;align-items:center" href="https://topgestor.me/customers?search=${encodeURIComponent(c.usuario || '')}" target="_blank" rel="noopener">Abrir no Top Gestor</a><button class="btn ghost" data-act="close">Fechar</button></div>`);
+  } catch (err) { sheet.open(`<p class="bd">${esc(err.message)}</p><button class="btn" data-act="close">Fechar</button>`); }
+}
+async function preview(k) {
+  try {
+    const p = await api('preview', { key: k });
+    if (p.done) { toast('Já renovado. Use Abrir para conferir.'); return; }
+    const main = p.recommended === 'tgOnly' ? ['tgOnly', 'Autorizar (sem renovar o servidor)'] : ['full', 'Autorizar e renovar'];
+    const alt = p.recommended === 'tgOnly' ? ['full', 'Renovar o servidor também'] : ['tgOnly', 'Só o Top Gestor (servidor já pago)'];
+    sheet.open(`<h2 style="margin:0 0 10px">Confira antes de autorizar</h2><div class="prev">${p.lines.map(safe).join('<br>')}</div>
+      <button class="btn pri" style="width:100%;margin-top:12px" data-act="renew" data-k="${esc(k)}" data-m="${main[0]}">✅ ${main[1]}</button>
+      <div class="row" style="margin-top:8px"><button class="btn" data-act="renew" data-k="${esc(k)}" data-m="${alt[0]}">${alt[1]}</button><button class="btn ghost" data-act="close">Cancelar</button></div>`);
+  } catch (err) { toast(err.message); }
+}
+async function renew(k, mode, btn) {
+  btn.disabled = true; btn.textContent = 'Renovando e conferindo…';
+  try { const r = await api('renew', { key: k, mode }); sheet.open(`<h2 style="margin:0 0 10px">${r.allOk ? '🎉 Renovado e confirmado' : 'Renovação'}</h2><div class="prev">${safe(r.text)}</div><div class="row" style="margin-top:12px"><button class="btn" data-act="client" data-k="${esc(k)}">Conferir de novo</button><button class="btn ghost" data-act="close">Fechar</button></div>`); loadHome().catch(() => {}); }
+  catch (err) { toast(err.message); btn.disabled = false; }
+}
+async function sigmaPrev(k) {
+  try { const p = await api('sigmaPreview', { key: k }); sheet.open(`<h2 style="margin:0 0 10px">Corrigir o Sigma</h2><div class="prev">${p.lines.map(safe).join('<br>')}</div><div class="row" style="margin-top:12px"><button class="btn pri" data-act="sigmaFix" data-k="${esc(k)}">✅ Autorizar</button><button class="btn ghost" data-act="close">Cancelar</button></div>`); } catch (err) { toast(err.message); }
+}
+
+/* ---------- Ajustes ---------- */
+async function viewAjustes() {
+  const h = home || (await loadHome()); const s = h.state || {}; const n = s.notify || {}; const a = s.auto || {};
+  return `
+  <form id="setForm">
+  <div class="card"><h2>Avisos no Telegram</h2>
+    <label class="sw">Avisos ligados <input type="checkbox" id="nOn" ${n.on ? 'checked' : ''}></label>
+    <label class="sw">Resumo da manhã às <input type="time" id="nMorning" value="${esc(n.morning || '08:00')}" style="width:130px"></label>
+    <label class="sw">Avisar antes da cobrança (min) <input type="number" id="nPre" min="0" max="120" value="${esc(n.preMin ?? 10)}" style="width:100px"></label>
+    <label class="sw">Envios (começou, pausou, terminou) <input type="checkbox" id="nCamp" ${n.campaigns ? 'checked' : ''}></label>
+    <label class="sw">WhatsApp desconectado <input type="checkbox" id="nWa" ${n.wa ? 'checked' : ''}></label></div>
+  <div class="card"><h2>Cobrança automática</h2>
+    <label class="sw">Ligada <input type="checkbox" id="aOn" ${a.autoOn ? 'checked' : ''}></label>
+    <label class="sw">Horário <input type="time" id="aTime" value="${esc(a.autoTime || '18:00')}" style="width:130px"></label></div>
+  <div class="card"><h2>Slim pelo Chrome</h2>
+    <label class="sw">Leitura da Slim ligada <input type="checkbox" id="sOn" ${s.slim?.on ? 'checked' : ''}></label>
+    <p class="mu" style="font-size:13px;margin:6px 0 0">Para ligar a primeira vez, use o computador (o Chrome pede uma permissão).</p></div>
+  <button class="btn pri" style="width:100%;margin-bottom:12px">Salvar ajustes no computador</button>
+  </form>
+  <div class="card"><h2>Vigia de renovações (servidor)</h2><div class="row"><b style="flex:1" class="${h.vigia?.on ? 'ok' : 'mu'}">${h.vigia?.on ? 'Ligado' : 'Desligado'}</b><button class="btn" data-act="vigia" data-on="${h.vigia?.on ? '0' : '1'}">${h.vigia?.on ? 'Desligar' : 'Ligar'}</button></div></div>
+  <div class="card"><h2>Este aparelho</h2><p style="margin:0 0 10px">${esc(h.device)} · ${num(h.devices)} aparelho(s) conectado(s) · bot @${esc(h.bot || '')}</p><button class="btn ghost" data-act="unlink">Desconectar este aparelho</button></div>`;
+}
+
+/* ---------- ações ---------- */
+document.addEventListener('submit', (e) => {
+  if (e.target.id === 'qForm') { e.preventDefault(); search($('q').value); }
+  if (e.target.id === 'setForm') {
+    e.preventDefault();
+    const set = { notify: { on: $('nOn').checked, morning: $('nMorning').value, preMin: Number($('nPre').value), campaigns: $('nCamp').checked, wa: $('nWa').checked }, auto: { autoOn: $('aOn').checked, autoTime: $('aTime').value } };
+    if (home?.state?.slim && $('sOn').checked !== Boolean(home.state.slim.on)) set.slim = { on: $('sOn').checked };
+    api('cmd', { cmd: 'set', set }).then(() => toast('Enviado. O computador aplica em até 1 minuto.')).catch((err) => toast(err.message));
+  }
+});
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const k = b.dataset.k, act = b.dataset.act;
+  try {
+    if (act === 'tab') go(b.dataset.t);
+    if (act === 'refresh' || act === 'retry') render();
+    if (act === 'close') sheet.close();
+    if (act === 'cmd') { await api('cmd', { cmd: b.dataset.c }); toast(b.dataset.c === 'status' ? 'Pedido enviado: a resposta chega no Telegram.' : 'Pedido enviado ao computador (até 1 min).'); }
+    if (act === 'client') openClient(k);
+    if (act === 'preview') preview(k);
+    if (act === 'renew') renew(k, b.dataset.m, b);
+    if (act === 'sigmaPrev') sigmaPrev(k);
+    if (act === 'sigmaFix') { b.disabled = true; const r = await api('sigmaFix', { key: k }); sheet.open(`<div class="prev">${safe(r.text)}</div><div class="row" style="margin-top:12px"><button class="btn" data-act="client" data-k="${esc(k)}">Conferir</button><button class="btn ghost" data-act="close">Fechar</button></div>`); }
+    if (act === 'vigia') { await api('vigia', { on: b.dataset.on === '1' }); toast('Vigia atualizado.'); home = null; render(); }
+    if (act === 'unlink') { await api('unlink'); store.set(null); showLink('Aparelho desconectado.'); }
+  } catch (err) { toast(err.message); b.disabled = false; }
+});
+
+function start() {
+  if (!store.get()) return showLink();
+  $('nav').hidden = false; go(tab);
+  clearInterval(timer); timer = setInterval(() => { if (tab === 'inicio' && !document.hidden && !$('sheet').classList.contains('open')) render(); else loadHome().catch(() => {}); }, 30000);
+}
+start();
+}
+</script>
+</body>
+</html>
