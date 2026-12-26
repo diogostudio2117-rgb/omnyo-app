@@ -54,7 +54,7 @@ label.sw input{width:22px;height:22px;accent-color:var(--acc)}
 <main id="view"><div class="card"><div class="big">Omnyo</div><p class="mu">Carregando…</p></div></main>
 
 <style>
-nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(13,27,42,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(env(safe-area-inset-bottom) + 6px)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(13,27,42,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding:6px 4px calc(env(safe-area-inset-bottom) + 6px)}
 nav[hidden]{display:none}
 nav button{background:none;border:0;padding:6px 2px;min-height:52px;color:var(--mute);font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
 nav button svg{width:24px;height:24px}nav button.on{color:var(--acc)}
@@ -68,6 +68,7 @@ nav .badge{position:absolute;top:2px;right:22%;background:var(--bad);color:#fff;
   <button data-tab="inicio" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</button>
   <button data-tab="painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Painel</button>
   <button data-tab="renov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>Renovações<span class="badge" id="badge" hidden></span></button>
+  <button data-tab="pix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l4 4-4 4-4-4zM12 13l4 4-4 4-4-4zM3 12l4-4 4 4-4 4zM13 12l4-4 4 4-4 4z"/></svg>Pix</button>
   <button data-tab="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Clientes</button>
   <button data-tab="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
 </nav>
@@ -91,7 +92,7 @@ const safe = (t) => esc(t).replace(/&lt;(\/?)(b|i|code)&gt;/g, '<$1$2>').replace
 
 function toast(t) { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => (el.style.display = 'none'), 3200); }
 async function call(body) {
-  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const r = await fetch(body.op === 'pix' ? API.replace('omnyo-renova', 'omnyo-pix') : API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const d = await r.json().catch(() => ({}));
   if (d.relink) { store.set(null); showLink(d.error); throw new Error(d.error); }
   if (!r.ok || d.ok === false) throw new Error(d.error || `Erro ${r.status}`);
@@ -129,6 +130,7 @@ async function render() {
     if (tab === 'painel') { v.innerHTML = '<div class="card mu">Lendo o Top Gestor…</div>'; v.innerHTML = await viewPainel(); }
     if (tab === 'renov') v.innerHTML = await viewRenov();
     if (tab === 'clientes') v.innerHTML = viewClientes();
+    if (tab === 'pix') { v.innerHTML = '<div class="card mu">Lendo a AtivoPay…</div>'; v.innerHTML = await viewPix(); }
     if (tab === 'ajustes') v.innerHTML = await viewAjustes();
   } catch (err) { v.innerHTML = `<div class="card"><p class="bd">${esc(err.message)}</p><button class="btn" data-act="retry">Tentar de novo</button></div>`; }
 }
@@ -207,6 +209,17 @@ async function viewRenov() {
 
 /* ---------- Clientes ---------- */
 let found = {};
+/* 0.97.5 · Pix da AtivoPay (só leitura, pelo servidor do bot) */
+let pixQ = '';
+async function viewPix() {
+  const d = await api('pix', pixQ ? { q: pixQ } : {});
+  if (!d.connected) return '<div class="card"><h2>Pix · AtivoPay</h2><p class="mu" style="margin:0">Ainda não ligada. No Omnyo do computador: <b>Central › Cobranças › AtivoPay › 🤖 Avisos no Telegram e no app</b>.</p></div>';
+  const hora = (iso) => (iso ? new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '');
+  const list = d.items.length ? d.items.map((x) => `<div class="card" style="padding:12px 14px"><div class="row"><b style="flex:1">${esc(x.name || 'sem nome')}</b><b class="ok">${brl(x.cents / 100)}</b></div><div class="mu" style="font-size:13px">${hora(x.paidAt)}${x.phone ? ` · 📱 ${esc(x.phone)}` : ''}${x.title ? ` · ${esc(x.title)}` : ''}${x.net != null ? ` · líquido ${brl(x.net / 100)}` : ''}</div></div>`).join('') : `<div class="card mu">${pixQ ? 'Nenhum Pix pago com esse nome.' : 'Nenhum Pix pago ainda.'}</div>`;
+  return `<div class="card"><h2>Pix · AtivoPay</h2><div class="row"><div style="flex:1"><div class="mu" style="font-size:13px">Hoje</div><div class="big">${brl(d.today.cents / 100)}</div><div class="mu" style="font-size:13px">${d.today.n} pagamento(s)</div></div>${d.balance ? `<div><div class="mu" style="font-size:13px">Saldo</div><b>${brl(d.balance.balance / 100)}</b>${d.balance.withheld ? `<div class="mu" style="font-size:12px">retido ${brl(d.balance.withheld / 100)}</div>` : ''}</div>` : ''}</div></div>
+  <div class="card"><form id="pixForm" class="row"><input id="pixQ" type="search" placeholder="Procurar pelo nome ou telefone" value="${esc(pixQ)}" style="flex:1"><button class="btn pri">Buscar</button></form>${pixQ ? '<button class="btn ghost" data-act="pixAll" style="margin-top:8px">Ver todos</button>' : ''}</div>${list}
+  <div class="row"><button class="btn ghost" data-act="refresh">Atualizar</button></div>`;
+}
 function viewClientes() {
   return `<div class="card"><h2>Buscar cliente</h2><form id="qForm" class="row"><input id="q" type="tel" inputmode="numeric" placeholder="Final do telefone (ex.: 5080)" style="flex:1"><button class="btn pri">Buscar</button></form></div><div id="res"></div>`;
 }
@@ -280,6 +293,7 @@ async function viewAjustes() {
 /* ---------- ações ---------- */
 document.addEventListener('submit', (e) => {
   if (e.target.id === 'qForm') { e.preventDefault(); search($('q').value); }
+  if (e.target.id === 'pixForm') { e.preventDefault(); pixQ = $('pixQ').value.trim(); render(); }
   if (e.target.id === 'setForm') {
     e.preventDefault();
     const set = { notify: { on: $('nOn').checked, morning: $('nMorning').value, preMin: Number($('nPre').value), campaigns: $('nCamp').checked, wa: $('nWa').checked }, auto: { autoOn: $('aOn').checked, autoTime: $('aTime').value } };
@@ -300,6 +314,7 @@ document.addEventListener('click', async (e) => {
     if (act === 'renew') renew(k, b.dataset.m, b);
     if (act === 'sigmaPrev') sigmaPrev(k);
     if (act === 'sigmaFix') { b.disabled = true; const r = await api('sigmaFix', { key: k }); sheet.open(`<div class="prev">${safe(r.text)}</div><div class="row" style="margin-top:12px"><button class="btn" data-act="client" data-k="${esc(k)}">Conferir</button><button class="btn ghost" data-act="close">Fechar</button></div>`); }
+    if (act === 'pixAll') { pixQ = ''; render(); }
     if (act === 'vigia') { await api('vigia', { on: b.dataset.on === '1' }); toast('Vigia atualizado.'); home = null; render(); }
     if (act === 'unlink') { await api('unlink'); store.set(null); showLink('Aparelho desconectado.'); }
   } catch (err) { toast(err.message); b.disabled = false; }
