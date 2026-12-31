@@ -92,7 +92,7 @@ const safe = (t) => esc(t).replace(/&lt;(\/?)(b|i|code)&gt;/g, '<$1$2>').replace
 
 function toast(t) { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => (el.style.display = 'none'), 3200); }
 async function call(body) {
-  const r = await fetch(body.op === 'pix' ? API.replace('omnyo-renova', 'omnyo-pix') : API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const r = await fetch(body.op === 'pix' ? API.replace('omnyo-renova', 'omnyo-pix') : body.op === 'auditoria' ? API.replace('omnyo-renova', 'omnyo-audit') : API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const d = await r.json().catch(() => ({}));
   if (d.relink) { store.set(null); showLink(d.error); throw new Error(d.error); }
   if (!r.ok || d.ok === false) throw new Error(d.error || `Erro ${r.status}`);
@@ -192,7 +192,23 @@ async function viewPainel() {
 
 /* ---------- Renovações ---------- */
 let alerts = {};
+/* 1.0.28 · Auditoria do dia: renovações × painéis e créditos (só leitura) */
+async function viewAudit() {
+  let a; try { a = await api('auditoria'); } catch (err) { return `<div class="card"><h2>🧾 Auditoria de hoje</h2><p class="mu" style="margin:0">${esc(err.message)}</p></div>`; }
+  const icon = { ok: '✅', fail: '⚠️', dup: '🔴', warn: '🟠', nochk: '⚪' };
+  const n2 = (v) => (v == null ? '—' : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 2 }));
+  const cred = a.credits.length ? a.credits.map((c) => `<div class="row" style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)"><span style="flex:1">${c.credits != null && c.credits <= 5 ? '🔴' : '🟢'} ${esc(c.name)}</span><b>${n2(c.credits)}</b>${c.used != null ? `<span class="mu" style="font-size:12px;margin-left:8px">−${n2(Math.max(0, c.used))}</span>` : ''}${c.flag === 'mais' ? '<span class="pill wn" style="margin-left:6px">gastou a mais</span>' : ''}</div>`).join('') : '<p class="mu" style="margin:0">Sem leitura de créditos ainda.</p>';
+  const bad = a.items.filter((i) => i.state !== 'ok'); const good = a.items.filter((i) => i.state === 'ok');
+  const line = (i) => `<div style="padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06)"><div class="row"><b style="flex:1">${icon[i.state] || ''} ${esc(i.name)}</b><span class="mu" style="font-size:12px">${hm(i.at)}${i.panel ? ` · ${esc(i.panel)}` : ''}</span></div><div class="mu" style="font-size:13px">${safe(i.why)}${i.left != null ? ` · sobrou ${n2(i.left)}` : ''}</div></div>`;
+  return `<div class="card"><h2>🧾 Auditoria de hoje</h2>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><span class="pill ok">✅ ${a.counts.ok}</span>${a.counts.fail ? `<span class="pill bd">⚠️ ${a.counts.fail} painel recusou</span>` : ''}${a.counts.dup ? `<span class="pill bd">🔴 ${a.counts.dup} dupla</span>` : ''}${a.counts.warn ? `<span class="pill wn">🟠 ${a.counts.warn} conferir</span>` : ''}</div>
+    ${bad.length ? bad.map(line).join('') : '<p class="mu" style="margin:0 0 6px">Tudo certo nas renovações de hoje. 👍</p>'}
+    ${good.length ? `<details style="margin-top:6px"><summary class="mu">Ver as ${good.length} certas</summary>${good.map(line).join('')}</details>` : ''}
+  </div>
+  <div class="card"><h2>💳 Créditos dos painéis</h2>${cred}${a.stale.length ? `<p class="mu" style="font-size:13px;margin:8px 0 0">🕒 Sem leitura há mais de 24 h: ${a.stale.map((x) => esc(x.name)).join(', ')} (abra a aba no Chrome do PC).</p>` : ''}<p class="mu" style="font-size:12px;margin:8px 0 0">Só leitura. O relatório completo chega no Telegram todo dia às 21h (ou mande /auditoria).</p></div>`;
+}
 async function viewRenov() {
+  const auditHtml = await viewAudit();
   const d = await api('renov');
   alerts = Object.fromEntries(d.alerts.map((a) => [a.key, a]));
   const out = d.alerts.filter((a) => a.source !== 'vigia-tg');
@@ -202,7 +218,7 @@ async function viewRenov() {
     <div style="font-size:14px">${a.targetDue ? `Pagou até <b>${br(a.targetDue)}</b> · Top Gestor ${br(a.due)}` : `Top Gestor → <b>${br(a.newDue || a.due)}</b>`}</div>
     <div class="row" style="margin-top:8px"><button class="btn" data-act="client" data-k="${esc(a.key)}">Abrir</button>${a.targetDue && !a.done ? `<button class="btn warn" data-act="preview" data-k="${esc(a.key)}">Renovar no Top Gestor</button>` : ''}</div></div>`;
   const logL = d.log.filter((x) => x.action === 'renovar').map((x) => `<div style="font-size:14px">${hm(x.at)} · <b>${esc(x.name || x.usuario)}</b> · ${x.ok === false ? '<span class="bd">recusado</span>' : `${br(x.before)} → ${br(x.due)} · ${x.tgOk ? '<span class="ok">Top Gestor ok</span>' : '<span class="wn">conferir</span>'} · ${x.sigmaOk ? '<span class="ok">Sigma ok</span>' : '<span class="wn">Sigma conferir</span>'}`}</div>`).join('');
-  return `
+  return `${auditHtml}
   <div class="card"><h2>🚨 Pagou fora do Top Gestor</h2>${out.length ? `<div class="list">${out.map(card).join('')}</div>` : '<p class="mu" style="margin:0">Nenhum pagamento pendente. 👍</p>'}</div>
   <div class="card"><h2>💰 Renovações detectadas</h2>${det.length ? `<div class="list">${det.map(card).join('')}</div>` : '<p class="mu" style="margin:0">Nenhuma nas últimas 24 horas.</p>'}</div>
   <div class="card"><h2>🧾 Renovações feitas pelo bot e pelo app hoje</h2>${logL || '<p class="mu" style="margin:0">Nenhuma hoje.</p>'}</div>`;
